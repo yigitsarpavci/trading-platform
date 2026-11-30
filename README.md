@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/yigitsarpavci/trading-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/yigitsarpavci/trading-platform/actions/workflows/ci.yml)
 [![Coverage](https://img.shields.io/badge/coverage-75%25%20services-yellowgreen)](#testing)
+[![Security: CodeQL](https://img.shields.io/badge/security-CodeQL%20%7C%20Dependabot-success?logo=github)](https://github.com/yigitsarpavci/trading-platform/security)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 One app with a simulated exchange and a trading bot that trades on it. Users place limit orders on a price-time-priority order book, track their personal finances and portfolio risk, and watch the bot trade on the same book in a live terminal. Prices come from a synthetic random walk or, with one click, from Yahoo Finance.
