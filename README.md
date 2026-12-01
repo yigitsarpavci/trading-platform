@@ -92,17 +92,6 @@ The bot lives in `backend/app/bot` and talks to the exchange only through two fu
 - **Synthetic prices by default.** They work offline and make tests reproducible; Yahoo Finance is one switch away. Switching is refused while the bot holds a position, because the two feeds are on different price scales.
 - **Bot tables are prefixed** (`bot_accounts`, `bot_paper_trades`, …) so they share one schema with the exchange without name clashes.
 
-## Known Limitations
-
-- Yahoo Finance quotes are delayed and rate-limited; the bot caches them for 10 s.
-- The exchange settles the full notional in cash (no margin), while the bot's own P&L applies its configured 5× leverage.
-- Limit orders only (GTC and IOC); no fees on the exchange, no market or stop orders.
-- The bot keeps price buffers and risk guards in memory; they reset on restart.
-- Bot settings and the price source are global (one bot), not per user. Reading the bot is public; changing it needs a signed-in user.
-- Exchange users authenticate with a JWT stored in `localStorage`.
-
----
-
 ## API
 
 Interactive docs at `/docs`. Everything is under `/api/v1`.
