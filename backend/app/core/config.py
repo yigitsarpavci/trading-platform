@@ -43,5 +43,8 @@ class Settings(BaseSettings):
 
 settings = Settings()
 
-if settings.ENVIRONMENT.lower() == "production" and settings.SECRET_KEY == "supersecretkey":
+# every value that ships in this repository counts as insecure
+_INSECURE_KEYS = {"", "supersecretkey", "dev-only-secret-change-me"}
+
+if settings.ENVIRONMENT.lower() == "production" and settings.SECRET_KEY in _INSECURE_KEYS:
     raise RuntimeError("SECRET_KEY must be set to a strong random value when ENVIRONMENT=production")

@@ -111,6 +111,8 @@ Interactive docs at `/docs`. Everything is under `/api/v1`.
 | :--- | :--- | :--- |
 | `DATABASE_URL` | PostgreSQL | Any SQLAlchemy URL, e.g. `sqlite:///./platform.db` |
 | `SECRET_KEY` | dev value | JWT signing key; required in production |
+| `ENVIRONMENT` | `development` | Set to `production` to refuse the built-in development keys |
+| `FRONTEND_CORS_ORIGINS` | empty (Docker Compose sets `http://localhost:3000`) | Extra origins allowed to call the API |
 | `MARKET_DATA_PROVIDER` | `mock` | `mock` (synthetic) or `yfinance` (live Yahoo Finance) |
 | `BOT_ENABLED` | `true` | Start the trading loop with the API |
 | `EXECUTION_MODE` | `exchange` | `exchange` (platform order book) or `simulated` (local fills) |
