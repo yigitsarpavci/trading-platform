@@ -25,8 +25,10 @@ The bot starts with the API and begins trading after about a minute (it needs 30
 Without Docker:
 
 ```bash
+# terminal 1
 cd backend && pip install -r requirements.txt
 DATABASE_URL=sqlite:///./platform.db uvicorn app.main:app --port 8000
+# terminal 2
 cd frontend && npm ci && npm run dev    # http://localhost:3000
 ```
 
@@ -59,7 +61,7 @@ cd frontend && npm ci && npm run dev    # http://localhost:3000
 - Every 2 seconds: read quotes, publish them to the exchange as reference prices, score entries, open positions with IOC orders on the order book, and manage exits.
 - **Entry** needs at least 4 points: price > 1.5σ above its 120-tick mean (+1), > 2.5σ (+1), last two ticks rising (+1), market not flat (+1), BTC not falling (+1), volume spike (+1), a loss on this coin in the last 15 minutes (−2).
 - **Size** from the stop distance: stop = `max(0.8%, 3 × volatility)`, target = 2 × stop, notional = `0.25% × portfolio ÷ stop%`, capped at 20% of the portfolio.
-- **Exits**, first that fires: hard stop · no follow-through (45 s, < 0.1% best excursion) · break-even (after +0.5R) · trailing (after +0.8R, gives back > 0.4R) · target · time stop (300 s). Five consecutive losses or a daily loss limit pause trading.
+- **Exits**, first that fires: hard stop · no follow-through (45 s, < 0.1% best excursion) · break-even (after +0.5R) · trailing (after +0.8R, gives back > 0.4R) · target · time stop (300 s). R is the configured 0.8% stop measured on leveraged net P&L; the hard stop and target use the per-trade stop. Five consecutive losses or a daily loss limit pause trading.
 - **Price source**: synthetic random walk (default, offline) or Yahoo Finance (live, delayed, polled at most every 10 s), switchable at runtime when the bot holds no position.
 
 ## Architecture
@@ -105,7 +107,7 @@ The bot lives in `backend/app/bot` and talks to the exchange only through two fu
 
 ## API
 
-Interactive docs at `/docs`. Everything is under `/api/v1`.
+Interactive docs at `/docs` list every route; the main ones are below. Everything is under `/api/v1`.
 
 | Area | Endpoints |
 | :--- | :--- |
@@ -128,13 +130,15 @@ Interactive docs at `/docs`. Everything is under `/api/v1`.
 | `BOT_ENABLED` | `true` | Start the trading loop with the API |
 | `EXECUTION_MODE` | `exchange` | `exchange` (platform order book) or `simulated` (local fills) |
 | `MARKET_MAKER_SPREAD_BPS`, `MARKET_MAKER_QUOTE_NOTIONAL` | `10`, `50000` | Market maker spread and size per side |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | `1440` | JWT lifetime |
+| `MARKET_OPERATOR_EMAILS` | empty | Comma-separated emails allowed to publish reference prices (`PUT /market/prices`) |
 | `OPENAI_API_KEY` | unset | LLM answers for the AI assistant |
 | `NEXT_PUBLIC_API_URL` (web) | `http://localhost:8000` | API address, set at build time |
 
 ## Testing
 
 ```bash
-cd backend && BOT_ENABLED=false PYTHONPATH=. pytest app --cov=app/services --cov=app/bot/services
+cd backend && pip install pytest-cov && BOT_ENABLED=false PYTHONPATH=. pytest app --cov=app/services --cov=app/bot/services
 ```
 
 143 pytest tests, 75% service coverage (exchange 85%, bot 72%), CI fails below 70%:
