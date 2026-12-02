@@ -1,4 +1,4 @@
-# Trading Platform
+# Trading Platform: Exchange & Algorithmic Trading Engine
 
 [![CI](https://github.com/yigitsarpavci/trading-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/yigitsarpavci/trading-platform/actions/workflows/ci.yml)
 [![Coverage](https://img.shields.io/badge/coverage-75%25%20services-yellowgreen)](#testing)
