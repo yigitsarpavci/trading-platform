@@ -59,6 +59,11 @@ def _get_momentum_direction(hist: list[float], lookback: int = 3) -> str:
     return "FLAT"
 
 
+def _is_volume_spike(previous: float, current: float, min_jump: float = 10_000) -> bool:
+    """True when volume rose by more than `min_jump` since the previous tick."""
+    return previous > 0 and current - previous > min_jump
+
+
 def _is_flat_market(hist: list[float], threshold_pct: float = 0.05) -> bool:
     """Check if price hasn't moved meaningfully (chop/consolidation)."""
     if len(hist) < 10:
@@ -160,6 +165,9 @@ async def trading_orchestrator():
             print(f"BROADCASTING: {quotes}")
             await manager.broadcast({"type": "PRICE_BATCH_UPDATE", "payload": quotes})
 
+            # Last tick's volumes, taken before this tick overwrites them
+            previous_volumes = dict(_volume_history)
+
             # Update ring buffer (expanded to 120 ticks for better statistical analysis)
             for tk, qd in quotes.items():
                 p = qd.get("price")
@@ -243,9 +251,7 @@ async def trading_orchestrator():
                     score_details["btc_favorable"] = "+1"
                 
                 # 5. Volume Spike Check
-                current_vol = qd.get("volume", 0)
-                prev_vol = _volume_history.get(tk, 0)
-                if prev_vol > 0 and (current_vol - prev_vol) > 10000: # Simple threshold for now
+                if _is_volume_spike(previous_volumes.get(tk, 0), qd.get("volume", 0)):
                     entry_score += 1
                     score_details["vol_spike"] = "+1"
                     
@@ -280,7 +286,7 @@ async def trading_orchestrator():
 
                 sig = models.Signal(
                     ticker=tk, user_id=1, strategy_name=strat, signal_type=signal_type,
-                    confidence=int((entry_score / 5.0) * 100), entry_type="Market",
+                    confidence=int((entry_score / 6.0) * 100), entry_type="Market",
                     entry_trigger=f"{strat} ${float(p):.2f}",
                     entry_price=float(p),
                     stop_loss=stop_loss,
@@ -288,7 +294,7 @@ async def trading_orchestrator():
                     suggested_amount=suggested_notional,
                     timeframe=f"HFT ({conf.hft_cycle_seconds}s)",
                     market_regime=f"Score:{entry_score} Z:{z_score:.2f} Mom:{momentum_dir}",
-                    reason=f"V8 Entry Score: {entry_score}/5",
+                    reason=f"V8 Entry Score: {entry_score}/6",
                     risk_note=f"Risk:0.25% SL:{dynamic_sl_pct*100:.2f}%",
                     score_breakdown=score_details, status="ACTIVE"
                 )

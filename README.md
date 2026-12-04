@@ -141,7 +141,7 @@ Interactive docs at `/docs` list every route; the main ones are below. Everythin
 cd backend && pip install pytest-cov && BOT_ENABLED=false PYTHONPATH=. pytest app --cov=app/services --cov=app/bot/services
 ```
 
-143 pytest tests, 75% service coverage (exchange 85%, bot 72%), CI fails below 70%:
+144 pytest tests, 75% service coverage (exchange 85%, bot 72%), CI fails below 70%:
 
 - **Exchange:** matching and price-time priority, cash and holding checks with reservations, settlement, IOC, cancellation, self-trade prevention, market-maker quotes, the operator-only price endpoint, schema upgrades.
 - **Bot:** entry scoring, sizing, every exit rule, loss guards, missing/partial/full fills, a full round trip on the real order book (paying the spread), the price-source switch and its guard, the Yahoo cache, auth on bot settings.
